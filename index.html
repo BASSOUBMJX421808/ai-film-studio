@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101019">
+<title>AI FILM STUDIO</title>
+<style>
+:root {
+  --bg:#101019;
+  --panel:#191925;
+  --panel2:#222231;
+  --gold:#d9ad70;
+  --purple:#9678dc;
+  --text:#f4f1fa;
+  --muted:#a5a1b5;
+  --line:#343345;
+  --green:#65d6a0;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,sans-serif;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:flex}
+.sidebar{
+  width:245px;background:#151520;border-left:1px solid var(--line);
+  padding:24px 15px;position:fixed;right:0;top:0;bottom:0;
+  z-index:5;overflow:auto;
+}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px;
+  color:var(--gold);padding:10px 8px 26px}
+.brand small{display:block;color:var(--muted);font-size:10px;
+  font-weight:400;letter-spacing:3px;margin-top:5px}
+.nav-label{color:var(--muted);font-size:11px;margin:18px 10px 9px}
+.nav-btn{
+  width:100%;border:0;background:transparent;color:var(--muted);
+  padding:13px 12px;border-radius:10px;text-align:right;margin:3px 0;
+}
+.nav-btn.active,.nav-btn:hover{background:#292638;color:var(--gold)}
+.main{width:calc(100% - 245px);margin-right:245px;padding:25px 30px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin-bottom:28px}
+.topbar h2{font-size:19px;margin:0}
+.status{color:var(--green);font-size:12px}
+.page{display:none;animation:fade .25s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{
+  background:linear-gradient(120deg,#30233c,#191927 65%,#332c29);
+  border:1px solid #55435d;border-radius:20px;padding:28px;
+  margin-bottom:22px;position:relative;overflow:hidden;
+}
+.hero:after{content:"🎬";position:absolute;left:25px;top:20px;
+  font-size:65px;opacity:.15}
+.hero h1{font-size:27px;margin:0 0 10px}
+.hero p{color:#c6bdd0;max-width:570px;line-height:1.9;font-size:13px}
+.btn{
+  background:var(--gold);color:#17131a;border:0;border-radius:9px;
+  padding:11px 17px;font-weight:800;
+}
+.btn.secondary{background:var(--panel2);color:var(--text);
+  border:1px solid var(--line)}
+.btn.purple{background:var(--purple);color:white}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:15px;padding:18px;margin-bottom:15px;
+}
+.stat{font-size:25px;color:var(--gold);font-weight:800;margin:8px 0}
+.card h3{margin:0 0 9px;font-size:15px}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.section-title{font-size:19px;margin:27px 0 15px}
+.field{margin-bottom:17px}
+label{display:block;color:#d4cddd;font-size:13px;margin-bottom:8px}
+input,textarea,select{
+  width:100%;background:#11111b;border:1px solid var(--line);
+  border-radius:9px;padding:13px;color:white;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:130px;resize:vertical;line-height:1.9}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.output{
+  white-space:pre-wrap;line-height:2;color:#e5dfeb;
+  background:#11111b;padding:18px;border-radius:10px;
+  border:1px solid var(--line);margin-top:16px;min-height:90px;
+}
+.scene{border-right:3px solid var(--gold);padding:13px 15px;
+  background:#20202d;border-radius:8px;margin:12px 0}
+.scene h4{margin:0 0 8px}
+.tag{display:inline-block;background:#302a3b;color:var(--gold);
+  border-radius:20px;padding:5px 10px;font-size:11px;margin:3px}
+.empty{text-align:center;padding:35px 10px;color:var(--muted)}
+.progress{height:8px;background:#303040;border-radius:10px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--gold)}
+.mobile-head{display:none}
+.notice{border:1px solid #665034;background:#30291f;color:#f1d4a9;
+  padding:12px;border-radius:9px;font-size:12px;line-height:1.8;margin:15px 0}
+.footer{text-align:center;color:#777488;font-size:11px;margin-top:45px}
+@media(max-width:850px){
+ .sidebar{width:190px}
+ .main{width:calc(100% - 190px);margin-right:190px;padding:20px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .sidebar{display:none}
+ .main{width:100%;margin:0;padding:16px 14px 90px}
+ .mobile-head{display:flex;justify-content:space-between;align-items:center;
+   padding:13px 14px;background:#171722;border-bottom:1px solid var(--line)}
+ .mobile-head strong{color:var(--gold)}
+ .topbar{margin:16px 0 22px}
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:13px}
+ .row{grid-template-columns:1fr}
+ .hero{padding:20px}
+ .hero h1{font-size:22px}
+ .hero:after{font-size:45px;left:12px}
+ .bottom-nav{
+  position:fixed;bottom:0;right:0;left:0;z-index:10;
+  display:flex;background:#191925;border-top:1px solid var(--line);
+  justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+ }
+ .bottom-nav button{background:none;border:0;color:var(--muted);
+   font-size:10px;padding:5px}
+ .bottom-nav button.active{color:var(--gold)}
+}
+@media(min-width:601px){.bottom-nav{display:none}}
+</style>
+</head>
+<body>
+
+<div class="mobile-head">
+  <strong>🎬 AI FILM STUDIO</strong>
+  <span class="status">● جاهز</span>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">AI FILM STUDIO
+    <small>YOUR PERSONAL FILM FACTORY</small>
+  </div>
+  <div class="nav-label">مساحة العمل</div>
+  <button class="nav-btn active" data-page="home">⌂ لوحة التحكم</button>
+  <button class="nav-btn" data-page="story">✎ تطوير القصة</button>
+  <button class="nav-btn" data-page="scenes">▤ المشاهد</button>
+  <button class="nav-btn" data-page="assets">◈ الشخصيات والبيئات</button>
+  <button class="nav-btn" data-page="production">▶ الإنتاج</button>
+  <div class="nav-label">المشروع</div>
+  <button class="nav-btn" data-page="settings">⚙ إعدادات المشروع</button>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <h2 id="pageTitle">لوحة التحكم</h2>
+    <span class="status">● النظام جاهز</span>
+  </header>
+
+  <section class="page active" id="home">
+    <div class="hero">
+      <h1>حوّل خيالك إلى فيلم سينمائي</h1>
+      <p>استوديو ذكي لتطوير القصص، بناء الشخصيات، تصميم البيئات وتخطيط إنتاج أفلام الرسوم المتحركة.</p>
+      <button class="btn" onclick="showPage('story')">+ ابدأ مشروع فيلم</button>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>🎞 المشاريع</h3><div class="stat" id="projectCount">1</div><div class="muted">المشروع الحالي</div></div>
+      <div class="card"><h3>📖 القصة</h3><div class="stat" id="storyStatus">0%</div><div class="muted">تطوير القصة</div></div>
+      <div class="card"><h3>🎬 المشاهد</h3><div class="stat" id="sceneCount">0</div><div class="muted">مشاهد مخططة</div></div>
+    </div>
+    <h3 class="section-title">مشروعك الحالي</h3>
+    <div class="card">
+      <span class="tag">3D Animation</span><span class="tag">Arabic</span>
+      <h3 id="homeProject">الصورة الأخيرة</h3>
+      <p class="muted">طفل يجد كاميرا قديمة تلتقط صوراً لأحداث ستقع في المستقبل، لكنه يكتشف أن الصورة الأخيرة تخصه.</p>
+      <div class="progress"><span id="homeProgress"></span></div>
+      <div class="actions"><button class="btn" onclick="showPage('story')">متابعة المشروع</button></div>
+    </div>
+    <div class="notice">هذه نسخة تجريبية تعمل محلياً داخل المتصفح. لا تتطلب تثبيت برامج على الهاتف.</div>
+  </section>
+
+  <section class="page" id="story">
+    <h3 class="section-title">✎ تطوير القصة</h3>
+    <div class="card">
+      <div class="field">
+        <label>عنوان الفيلم</label>
+        <input id="filmTitle" value="الصورة الأخيرة">
+      </div>
+      <div class="field">
+        <label>وصف القصة</label>
+        <textarea id="prompt">طفل يجد كاميرا قديمة تلتقط صوراً لأحداث ستقع في المستقبل، لكنه يكتشف أن الصورة الأخيرة تخصه.</textarea>
+      </div>
+      <div class="row">
+        <div class="field"><label>النمط البصري</label>
+          <select id="style"><option>3D Pixar-like stylized cinematic</option><option>Realistic 3D Animation</option><option>Anime</option><option>2D Animation</option></select>
+        </div>
+        <div class="field"><label>لغة الفيلم</label>
+          <select id="language"><option>العربية</option><option>English</option><option>Français</option></select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field"><label>المدة بالدقائق</label><input id="duration" type="number" min="1" max="120" value="20"></div>
+        <div class="field"><label>نوع النهاية</label>
+          <select id="ending"><option>مفاجأة صادمة ونهاية مفتوحة</option><option>نهاية سعيدة</option><option>نهاية حزينة</option><option>نهاية غامضة</option></select>
+        </div>
+      </div>
+      <button class="btn" id="generateStory">✦ طوّر القصة</button>
+      <div class="actions">
+        <button class="btn secondary" onclick="saveProject()">حفظ المشروع</button>
+        <button class="btn secondary" onclick="copyStory()">نسخ القصة</button>
+      </div>
+    </div>
+    <h3 class="section-title">نتيجة تطوير القصة</h3>
+    <div class="output" id="storyOutput">ستظهر هنا معالجة القصة بعد الضغط على «طوّر القصة».</div>
+  </section>
+
+  <section class="page" id="scenes">
+    <h3 class="section-title">🎬 خطة المشاهد</h3>
+    <div class="card">
+      <p class="muted">قسّم القصة إلى مشاهد رئيسية. يمكنك تعديلها وإضافة مشاهدك.</p>
+      <button class="btn" onclick="createScenes()">✦ إنشاء خطة مشاهد تجريبية</button>
+      <button class="btn secondary" onclick="addScene()">+ مشهد جديد</button>
+    </div>
+    <div id="sceneList"><div class="empty">لم يتم إنشاء المشاهد بعد.</div></div>
+  </section>
+
+  <section class="page" id="assets">
+    <h3 class="section-title">◈ مراجع الشخصيات والبيئات</h3>
+    <div class="card">
+      <h3>👦 الشخصيات</h3>
+      <div class="field"><label>اسم الشخصية</label><input id="characterName" placeholder="مثلاً: آدم"></div>
+      <div class="field"><label>وصف الشخصية ومظهرها</label><textarea id="characterDesc" placeholder="العمر، الملابس، الشعر، الشخصية..."></textarea></div>
+      <button class="btn" onclick="addAsset('character')">إضافة شخصية</button>
+      <div id="characters"></div>
+    </div>
+    <div class="card">
+      <h3>🏞 البيئات</h3>
+      <div class="field"><label>اسم البيئة</label><input id="environmentName" placeholder="مثلاً: غرفة الطفل"></div>
+      <div class="field"><label>وصف البيئة</label><textarea id="environmentDesc" placeholder="المكان، الإضاءة، الألوان، الجو..."></textarea></div>
+      <button class="btn" onclick="addAsset('environment')">إضافة بيئة</button>
+      <div id="environments"></div>
+    </div>
+  </section>
+
+  <section class="page" id="production">
+    <h3 class="section-title">▶ مركز الإنتاج</h3>
+    <div class="card">
+      <h3>مراحل إنتاج الفيلم</h3>
+      <p class="muted">تابع مراحل تطوير مشروعك. سيتم ربط أدوات الصور والصوت والفيديو في مراحل التطوير القادمة.</p>
+      <div id="productionSteps"></div>
+    </div>
+    <div class="notice">إنتاج فيديو ثلاثي الأبعاد كامل يحتاج إلى محرك رسوم متحركة وخدمات توليد أو معالجة خارجية. هذه الصفحة حالياً تخطيطية وليست محرك تصدير فيديو.</div>
+    <div class="card">
+      <h3>📦 تصدير بيانات المشروع</h3>
+      <p class="muted">احفظ القصة والمشاهد والشخصيات والإعدادات في ملف JSON.</p>
+      <button class="btn" onclick="exportProject()">تصدير المشروع JSON</button>
+    </div>
+  </section>
+
+  <section class="page" id="settings">
+    <h3 class="section-title">⚙ إعدادات المشروع</h3>
+    <div class="card">
+      <h3>معلومات الاستوديو</h3>
+      <p class="muted">اسم المشروع: AI FILM STUDIO</p>
+      <p class="muted">الإصدار: 0.1.0 Prototype</p>
+      <p class="muted">المنصة: Mobile Web / Desktop Web</p>
+      <p class="muted">التخزين: Local Browser Storage</p>
+      <button class="btn secondary" onclick="saveProject()">حفظ جميع التغييرات</button>
+    </div>
+  </section>
+
+  <div class="footer">AI FILM STUDIO · VERSION 0.1.0 · BUILT FOR CREATORS</div>
+</main>
+</div>
+
+<nav class="bottom-nav">
+  <button class="active" data-page="home">⌂<br>الرئيسية</button>
+  <button data-page="story">✎<br>القصة</button>
+  <button data-page="scenes">▤<br>المشاهد</button>
+  <button data-page="assets">◈<br>الشخصيات</button>
+  <button data-page="production">▶<br>الإنتاج</button>
+</nav>
+
+<script>
+const project = {
+  title:"الصورة الأخيرة",
+  prompt:"",
+  story:"",
+  scenes:[],
+  characters:[],
+  environments:[],
+  settings:{}
+};
+
+const pageNames={
+ home:"لوحة التحكم",story:"تطوير القصة",scenes:"المشاهد",
+ assets:"الشخصيات والبيئات",production:"مركز الإنتاج",
+ settings:"إعدادات المشروع"
+};
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>{
+   b.classList.toggle("active",b.dataset.page===id);
+ });
+ document.getElementById("pageTitle").textContent=pageNames[id];
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.addEventListener("click",()=>showPage(b.dataset.page));
+});
+
+function readSettings(){
+ project.title=document.getElementById("filmTitle").value.trim();
+ project.prompt=document.getElementById("prompt").value.trim();
+ project.settings={
+  style:document.getElementById("style").value,
+  language:document.getElementById("language").value,
+  duration:Number(document.getElementById("duration").value),
+  ending:document.getElementById("ending").value
+ };
+}
+
+function developStory(){
+ readSettings();
+ if(!project.title||!project.prompt){
+  alert("يرجى إدخال عنوان الفيلم ووصف القصة.");
+  return;
+ }
+ const p=project.prompt;
+ project.story=
+`عنوان الفيلم: ${project.title}
+
+النوع البصري: ${project.settings.style}
+المدة المستهدفة: ${project.settings.duration} دقيقة
+اللغة: ${project.settings.language}
+
+الفكرة الرئيسية:
+${p}
+
+المعالجة القصصية الأولية:
+
+البداية:
+تبدأ الحكاية بالتعريف بالطفل وعالمه اليومي، حيث يعثر بالصدفة على كاميرا قديمة غامضة. يكتشف أن الصور التي تخرج منها لا تشبه الصور العادية، بل تكشف أحداثاً لم تقع بعد.
+
+تطور الأحداث:
+يبدأ الطفل في ملاحظة أن بعض الصور تتحقق بالفعل. يحاول فهم سر الكاميرا، ويجد نفسه أمام أحداث متتابعة تجعله يتساءل عن مصدر هذه القدرة وعن الشخص الذي امتلك الكاميرا قبله.
+
+نقطة التحول:
+تظهر صورة جديدة تحمل مشهداً لم يحدث بعد، وتدفع الطفل إلى محاولة تغيير المستقبل الذي تكشفه الصورة. لكنه يكتشف أن كل محاولة لفهم الكاميرا تقوده إلى لغز أكبر.
+
+الذروة:
+يعثر الطفل على الصورة الأخيرة. هذه المرة لا يظهر فيها شخص غريب أو مكان مجهول، بل يرى نفسه داخل الحدث القادم. يصبح عليه اتخاذ قرار مصيري قبل أن يتحقق ما رأته الكاميرا.
+
+النهاية:
+مفاجأة صادمة ونهاية مفتوحة: تنتهي الحكاية بكشف يقلب فهم الطفل لكل ما حدث، مع ترك سؤال أساسي دون إجابة، وظهور إشارة إلى أن سر الكاميرا لم ينته بعد.
+
+الموضوع:
+الخوف من المستقبل، الاختيار، المسؤولية، والثمن الذي قد يدفعه الإنسان عندما يحاول معرفة ما لم يحدث بعد.
+
+ملاحظة تطوير:
+هذه معالجة أولية مولّدة محلياً وليست سيناريو نهائياً. يجب تطوير الشخصيات والدوافع والروابط السببية والحوار قبل اعتماد النص للإنتاج.`;
+ document.getElementById("storyOutput").textContent=project.story;
+ updateStats();
+ saveProject(false);
+}
+document.getElementById("generateStory").addEventListener("click",developStory);
+
+function updateStats(){
+ document.getElementById("sceneCount").textContent=project.scenes.length;
+ document.getElementById("storyStatus").textContent=project.story?"100%":"0%";
+ document.getElementById("homeProgress").style.width=project.story?"35%":"0%";
+ document.getElementById("homeProject").textContent=project.title||"مشروع جديد";
+}
+
+function saveProject(showMessage=true){
+ readSettings();
+ localStorage.setItem("aifilmstudio_project",JSON.stringify(project));
+ if(showMessage)alert("تم حفظ المشروع على هذا المتصفح بنجاح.");
+}
+
+function loadProject(){
+ try{
+  const saved=localStorage.getItem("aifilmstudio_project");
+  if(!saved)return;
+  const data=JSON.parse(saved);
+  Object.assign(project,data);
+  document.getElementById("filmTitle").value=project.title||"";
+  document.getElementById("prompt").value=project.prompt||"";
+  document.getElementById("style").value=project.settings?.style||"3D Pixar-like stylized cinematic";
+  document.getElementById("language").value=project.settings?.language||"العربية";
+  document.getElementById("duration").value=project.settings?.duration||20;
+  document.getElementById("ending").value=project.settings?.ending||"مفاجأة صادمة ونهاية مفتوحة";
+  document.getElementById("storyOutput").textContent=project.story||"ستظهر القصة هنا.";
+  renderAssets();
+  renderScenes();
+  updateStats();
+ }catch(e){console.error("Load error",e)}
+}
+
+function copyStory(){
+ if(!project.story){alert("طوّر القصة أولاً.");return}
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(project.story)
+   .then(()=>alert("تم نسخ القصة."))
+   .catch(()=>alert("تعذر النسخ. يمكنك تحديد النص ونسخه يدوياً."));
+ }else alert("يمكنك تحديد نص القصة ونسخه يدوياً.");
+}
+
+function createScenes(){
+ if(!project.story){alert("يرجى تطوير القصة أولاً.");showPage("story");return}
+ const titles=[
+  ["البداية والعالم","التعريف بالطفل وحياته اليومية"],
+  ["اكتشاف الكاميرا","العثور على الكاميرا القديمة"],
+  ["الصورة الأولى","اكتشاف قدرتها الغامضة"],
+  ["تغير الأحداث","ملاحظة تحقق الصور"],
+  ["البحث عن الحقيقة","محاولة فهم أصل الكاميرا"],
+  ["الصورة الأخيرة","ظهور صورة الطفل في المستقبل"],
+  ["الذروة والقرار","مواجهة اللغز واتخاذ القرار"],
+  ["النهاية المفتوحة","كشف مفاجئ يغير معنى الأحداث"]
+ ];
+ project.scenes=titles.map((s,i)=>({
+  title:s[0],description:s[1],number:i+1
+ }));
+ renderScenes();
+ updateStats();
+ saveProject(false);
+ showPage("scenes");
+}
+
+function addScene(){
+ const n=project.scenes.length+1;
+ project.scenes.push({number:n,title:"مشهد جديد "+n,description:"أضف وصف المشهد هنا."});
+ renderScenes();updateStats();saveProject(false);
+}
+
+function renderScenes(){
+ const box=document.getElementById("sceneList");
+ if(!project.scenes.length){
+  box.innerHTML='<div class="empty">لم يتم إنشاء المشاهد بعد.</div>';return;
+ }
+ box.innerHTML=project.scenes.map((s,i)=>`
+  <div class="scene">
+   <h4>المشهد ${i+1}: ${escapeHTML(s.title)}</h4>
+   <p class="muted">${escapeHTML(s.description)}</p>
+   <button class="btn secondary" onclick="deleteScene(${i})">حذف</button>
+  </div>`).join("");
+}
+function deleteScene(i){
+ project.scenes.splice(i,1);renderScenes();updateStats();saveProject(false);
+}
+
+function addAsset(type){
+ const character=type==="character";
+ const name=document.getElementById(character?"characterName":"environmentName").value.trim();
+ const desc=document.getElementById(character?"characterDesc":"environmentDesc").value.trim();
+ if(!name||!desc){alert("أدخل الاسم والوصف أولاً.");return}
+ const target=character?project.characters:project.environments;
+ target.push({name,description:desc});
+ document.getElementById(character?"characterName":"environmentName").value="";
+ document.getElementById(character?"characterDesc":"environmentDesc").value="";
+ renderAssets();saveProject(false);
+}
+function renderAssets(){
+ document.getElementById("characters").innerHTML=project.characters.map((a,i)=>`
+ <div class="scene"><h4>👦 ${escapeHTML(a.name)}</h4><p class="muted">${escapeHTML(a.description)}</p>
+ <button class="btn secondary" onclick="removeAsset('character',${i})">حذف</button></div>`).join("");
+ document.getElementById("environments").innerHTML=project.environments.map((a,i)=>`
+ <div class="scene"><h4>🏞 ${escapeHTML(a.name)}</h4><p class="muted">${escapeHTML(a.description)}</p>
+ <button class="btn secondary" onclick="removeAsset('environment',${i})">حذف</button></div>`).join("");
+}
+function removeAsset(type,i){
+ (type==="character"?project.characters:project.environments).splice(i,1);
+ renderAssets();saveProject(false);
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function exportProject(){
+ readSettings();
+ const blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="ai-film-studio-project.json";
+ a.click();URL.revokeObjectURL(url);
+}
+
+function renderProduction(){
+ const steps=["تطوير القصة","كتابة السيناريو","مراجع الشخصيات","مراجع البيئات","تخطيط المشاهد","توليد الصور","الصوت والموسيقى","تحريك المشاهد","تجميع الفيلم","تصدير MP4"];
+ document.getElementById("productionSteps").innerHTML=steps.map((s,i)=>`
+ <div style="margin:15px 0">
+ <div style="display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px">
+ <span>${i+1}. ${s}</span><span class="muted">${i===0&&project.story?"مكتمل":"لاحقاً"}</span>
+ </div><div class="progress"><span style="width:${i===0&&project.story?100:0}%"></span></div>
+ </div>`).join("");
+}
+const originalShowPage=showPage;
+showPage=function(id){originalShowPage(id);if(id==="production")renderProduction()};
+
+loadProject();
+renderProduction();
+</script>
+</body>
+</html>
